@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power BI Interactive Dashboard - Customer Segmentation Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #F3F4F6;
+      color: #1E293B;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Power BI Header */
+    .pbi-header {
+      background-color: #F2C811;
+      color: #000000;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+    .pbi-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pbi-logo {
+      font-weight: 800;
+      font-size: 1.2rem;
+      background: #000;
+      color: #F2C811;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .pbi-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .pbi-status {
+      font-size: 0.85rem;
+      background: rgba(0,0,0,0.1);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .app-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar Filters */
+    .sidebar {
+      width: 260px;
+      background-color: #FFFFFF;
+      border-right: 1px solid #E2E8F0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .sidebar-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid #F2C811;
+      padding-bottom: 6px;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .filter-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .filter-select, .filter-input {
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .filter-select:focus, .filter-input:focus {
+      border-color: #2563EB;
+    }
+
+    /* Content Area */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #F8FAFC;
+      overflow: hidden;
+    }
+
+    /* Tab Ribbon */
+    .nav-tabs {
+      display: flex;
+      background: #E2E8F0;
+      border-bottom: 1px solid #CBD5E1;
+      padding: 0 16px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: none;
+      background: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #64748B;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      color: #0F172A;
+    }
+    .tab-btn.active {
+      color: #0F172A;
+      border-bottom: 3px solid #2563EB;
+      background-color: #F8FAFC;
+    }
+
+    /* Dashboard Canvas */
+    .canvas {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* KPI Cards Row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-top: 4px solid #2563EB;
+    }
+    .kpi-card:nth-child(2) { border-top-color: #10B981; }
+    .kpi-card:nth-child(3) { border-top-color: #F59E0B; }
+    .kpi-card:nth-child(4) { border-top-color: #8B5CF6; }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: #64748B;
+      font-weight: 600;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Visual Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .visual-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .visual-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Data Table */
+    .data-table-container {
+      overflow-x: auto;
+      max-height: 350px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #F1F5F9;
+      color: #334155;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #E2E8F0;
+      color: #1E293B;
+    }
+    tr:hover {
+      background-color: #F8FAFC;
+    }
+
+    /* Code Block */
+    pre {
+      background: #1E293B;
+      color: #F8FAFC;
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Power BI Header -->
+  <div class="pbi-header">
+    <div class="pbi-title-group">
+      <div class="pbi-logo">Power BI</div>
+      <div class="pbi-title">Superstore Customer Segmentation Analysis Report</div>
+    </div>
+    <div class="pbi-status">⚡ Live Power BI Web Simulator</div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Slicers -->
+    <div class="sidebar">
+      <div class="sidebar-title">🔍 Visual Filters & Slicers</div>
+      
+      <div class="filter-group">
+        <label class="filter-label">RFM Segment Filter:</label>
+        <select class="filter-select" id="segmentFilter" onchange="updateDashboard()">
+          <option value="ALL">All Segments</option>
+          <option value="Champions">Champions</option>
+          <option value="Loyal Customers">Loyal Customers</option>
+          <option value="Potential Loyalists">Potential Loyalists</option>
+          <option value="At Risk">At Risk</option>
+          <option value="Hibernating / Lost">Hibernating / Lost</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">ML Cluster Filter:</label>
+        <select class="filter-select" id="clusterFilter" onchange="updateDashboard()">
+          <option value="ALL">All Clusters</option>
+          <option value="0">Cluster 0 (Recent Regulars)</option>
+          <option value="1">Cluster 1 (Lapsed Moderate)</option>
+          <option value="2">Cluster 2 (High-Value VIPs)</option>
+          <option value="3">Cluster 3 (Low Spenders)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Search Customer ID:</label>
+        <input type="text" class="filter-input" id="searchCustomer" placeholder="e.g. CG-12520" onkeyup="updateTable()" />
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      
+      <!-- Nav Tabs -->
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-executive', this)">📊 Executive Overview</button>
+        <button class="tab-btn" onclick="switchTab('tab-rfm', this)">🏷️ RFM Segment Matrix</button>
+        <button class="tab-btn" onclick="switchTab('tab-ml', this)">🤖 ML Cluster Analytics</button>
+        <button class="tab-btn" onclick="switchTab('tab-dax', this)">🧮 DAX Measures & Guide</button>
+      </div>
+
+      <!-- Canvas -->
+      <div class="canvas">
+
+        <!-- TAB 1: EXECUTIVE OVERVIEW -->
+        <div id="tab-executive" class="tab-content">
+          <!-- KPI Cards -->
+          <div class="kpi-row" style="margin-bottom: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-revenue">$2,297,200</div>
+              <div class="kpi-label">Total Revenue</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-customers">793</div>
+              <div class="kpi-label">Total Unique Customers</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-recency">112.5 Days</div>
+              <div class="kpi-label">Average Recency</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpi-aov">$322.45</div>
+              <div class="kpi-label">Avg Order Value (AOV)</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="visual-card">
+              <div class="visual-title">Customer Revenue Contribution by Segment</div>
+              <canvas id="chartRevenueSegment" height="220"></canvas>
+            </div>
+            <div class="visual-card">
+              <div class="visual-title">Customer Distribution per RFM Segment</div>
+              <canvas id="chartSegmentCount" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RFM MATRIX & TABLE -->
+        <div id="tab-rfm" class="tab-content" style="display: none;">
+          <div class="visual-card" style="margin-bottom: 20px;">
+            <div class="visual-title">Recency vs Monetary Customer Matrix</div>
+            <canvas id="chartScatterRFM" height="180"></canvas>
+          </div>
+
+          <div class="visual-card">
+            <div class="visual-title">Segmented Customer Records (793 Records)</div>
+            <div class="data-table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer ID</th>
+                    <th>Recency (Days)</th>
+                    <th>Frequency (Orders)</th>
+                    <th>Monetary ($)</th>
+                    <th>RFM Cell</th>
+                    <th>RFM Segment</th>
+                    <th>K-Means Cluster</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody">
+                  <!-- JS populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ML CLUSTER ANALYTICS -->
+        <div id="tab-ml" class="tab-content" style="display: none;">
+          <div class="grid-2">
+            <div class="visual-card">
+              <div class="visual-title">K-Means Cluster Revenue Share (%)</div>
+              <canvas id="chartClusterPie" height="220"></canvas>
+            </div>
+            <div class="visual-card">
+              <div class="visual-title">Cluster Profile Performance Matrix</div>
+              <div class="data-table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Cluster</th>
+                      <th>Customer Count</th>
+                      <th>Avg Recency</th>
+                      <th>Avg Freq</th>
+                      <th>Avg Spend</th>
+                      <th>Revenue Share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Cluster 0</td><td>199</td><td>19.7 Days</td><td>6.8</td><td>$2,712.88</td><td>23.50%</td></tr>
+                    <tr><td>Cluster 1</td><td>253</td><td>235.2 Days</td><td>4.9</td><td>$1,936.83</td><td>21.33%</td></tr>
+                    <tr style="font-weight:bold; background:#EFF6FF;"><td>Cluster 2 (VIP)</td><td>258</td><td>103.3 Days</td><td>8.6</td><td>$4,773.04</td><td>53.61%</td></tr>
+                    <tr><td>Cluster 3</td><td>83</td><td>326.6 Days</td><td>2.6</td><td>$432.23</td><td>1.56%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: DAX MEASURES & GUIDE -->
+        <div id="tab-dax" class="tab-content" style="display: none;">
+          <div class="visual-card">
+            <div class="visual-title">Power BI DAX Measures Library</div>
+            <pre>
+// Total Revenue DAX Measure
+Total Revenue = SUM('rfm_customer_segmentation_results'[Monetary])
+
+// Total Customers DAX Measure
+Total Customers = DISTINCTCOUNT('rfm_customer_segmentation_results'[Customer ID])
+
+// High-Value Cluster 2 Share %
+VIP Cluster Revenue Share % = 
+DIVIDE(
+    CALCULATE(SUM('rfm_customer_segmentation_results'[Monetary]), 'rfm_customer_segmentation_results'[Cluster] = 2),
+    SUM('rfm_customer_segmentation_results'[Monetary]),
+    0
+) * 100
+            </pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample dataset records
+    const sampleData = [
+      { id: "CG-12520", r: 18, f: 9, m: 3450.50, cell: "555", seg: "Champions", c: 2 },
+      { id: "DV-13045", r: 45, f: 6, m: 2180.00, cell: "444", seg: "Loyal Customers", c: 2 },
+      { id: "SO-20335", r: 12, f: 12, m: 6540.20, cell: "555", seg: "Champions", c: 2 },
+      { id: "BH-11710", r: 85, f: 7, m: 1890.00, cell: "343", seg: "Potential Loyalists", c: 0 },
+      { id: "AA-10480", r: 210, f: 8, m: 4320.00, cell: "244", seg: "At Risk", c: 1 },
+      { id: "IM-15070", r: 310, f: 2, m: 380.00, cell: "122", seg: "Hibernating / Lost", c: 3 },
+      { id: "HP-14815", r: 25, f: 5, m: 1450.00, cell: "433", seg: "Potential Loyalists", c: 0 },
+      { id: "PK-19075", r: 145, f: 6, m: 2900.00, cell: "344", seg: "Loyal Customers", c: 1 },
+      { id: "AG-10270", r: 8, f: 14, m: 8900.50, cell: "555", seg: "Champions", c: 2 }
+    ];
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${row.id}</strong></td>
+          <td>${row.r}</td>
+          <td>${row.f}</td>
+          <td>$${row.m.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+          <td><code>${row.cell}</code></td>
+          <td><span style="padding: 2px 8px; border-radius:12px; background:#DBEAFE; color:#1E40AF; font-size:0.75rem; font-weight:700;">${row.seg}</span></td>
+          <td>Cluster ${row.c}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).style.display = 'block';
+      btn.classList.add('active');
+    }
+
+    function updateTable() {
+      const q = document.getElementById('searchCustomer').value.toUpperCase();
+      const filtered = sampleData.filter(d => d.id.includes(q));
+      renderTable(filtered);
+    }
+
+    function updateDashboard() {
+      const seg = document.getElementById('segmentFilter').value;
+      const clus = document.getElementById('clusterFilter').value;
+      
+      let filtered = sampleData;
+      if (seg !== 'ALL') filtered = filtered.filter(d => d.seg === seg);
+      if (clus !== 'ALL') filtered = filtered.filter(d => d.c === parseInt(clus));
+      
+      renderTable(filtered);
+    }
+
+    // Initialize Charts
+    window.onload = function() {
+      renderTable(sampleData);
+
+      // Revenue by Segment Bar Chart
+      new Chart(document.getElementById('chartRevenueSegment'), {
+        type: 'bar',
+        data: {
+          labels: ['Champions', 'Loyal Customers', 'Potential Loyalists', 'At Risk', 'Hibernating'],
+          datasets: [{
+            label: 'Revenue ($)',
+            data: [1038500, 615600, 278000, 261800, 103300],
+            backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#64748B']
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      // Segment Count Donut Chart
+      new Chart(document.getElementById('chartSegmentCount'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Champions', 'Loyal Customers', 'Potential Loyalists', 'At Risk', 'Hibernating'],
+          datasets: [{
+            data: [185, 162, 148, 98, 200],
+            backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#64748B']
+          }]
+        },
+        options: { responsive: true }
+      });
+
+      // Scatter Chart
+      new Chart(document.getElementById('chartScatterRFM'), {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Customers',
+            data: sampleData.map(d => ({ x: d.r, y: d.m })),
+            backgroundColor: '#2563EB'
+          }]
+        },
+        options: {
+          scales: {
+            x: { title: { display: true, text: 'Recency (Days)' } },
+            y: { title: { display: true, text: 'Monetary ($)' } }
+          }
+        }
+      });
+
+      // Cluster Pie Chart
+      new Chart(document.getElementById('chartClusterPie'), {
+        type: 'pie',
+        data: {
+          labels: ['Cluster 0 (23.5%)', 'Cluster 1 (21.3%)', 'Cluster 2 VIP (53.6%)', 'Cluster 3 (1.6%)'],
+          datasets: [{
+            data: [539862, 490018, 1231444, 35875],
+            backgroundColor: ['#3B82F6', '#10B981', '#8B5CF6', '#64748B']
+          }]
+        },
+        options: { responsive: true }
+      });
+    };
+  </script>
+</body>
+</html>

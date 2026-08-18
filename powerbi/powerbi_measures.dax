@@ -1,0 +1,44 @@
+// ==============================================================================
+// POWER BI DAX MEASURES LIBRARY
+// IMPORTANT: Create each measure INDIVIDUALLY in Power BI Desktop!
+// Click "New Measure" -> Copy ONE measure formula -> Press Enter.
+// ==============================================================================
+
+// --- MEASURE 1 ---
+Total Revenue = SUM('rfm_customer_segmentation_results'[Monetary])
+
+// --- MEASURE 2 ---
+Total Profit = SUM('rfm_customer_segmentation_results'[Total_Profit])
+
+// --- MEASURE 3 ---
+Total Customers = DISTINCTCOUNT('rfm_customer_segmentation_results'[Customer ID])
+
+// --- MEASURE 4 ---
+Total Orders = SUM('rfm_customer_segmentation_results'[Frequency])
+
+// --- MEASURE 5 ---
+Average Order Value (AOV) = DIVIDE([Total Revenue], [Total Orders], 0)
+
+// --- MEASURE 6 ---
+Overall Profit Margin % = DIVIDE([Total Profit], [Total Revenue], 0) * 100
+
+// --- MEASURE 7 ---
+Avg Customer Recency (Days) = AVERAGE('rfm_customer_segmentation_results'[Recency])
+
+// --- MEASURE 8 ---
+Avg Customer Frequency = AVERAGE('rfm_customer_segmentation_results'[Frequency])
+
+// --- MEASURE 9 ---
+Avg Customer Monetary = AVERAGE('rfm_customer_segmentation_results'[Monetary])
+
+// --- MEASURE 10 ---
+Champions Revenue = CALCULATE([Total Revenue], 'rfm_customer_segmentation_results'[RFM_Segment] = "Champions")
+
+// --- MEASURE 11 ---
+Champions Revenue Share % = DIVIDE([Champions Revenue], [Total Revenue], 0) * 100
+
+// --- MEASURE 12 ---
+High Value Cluster Revenue = CALCULATE([Total Revenue], 'rfm_customer_segmentation_results'[Cluster] = 2)
+
+// --- MEASURE 13 ---
+High Value Cluster Share % = DIVIDE([High Value Cluster Revenue], [Total Revenue], 0) * 100
